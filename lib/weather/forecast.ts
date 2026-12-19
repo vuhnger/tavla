@@ -1,7 +1,7 @@
 import { AFTERNOON_HOUR, MORNING_HOUR, NOON_HOUR } from '@/lib/constants/weather';
 import { SLEET_MAX_C, SNOW_MAX_C } from '@/lib/constants/weather';
 import { HOUR_MS } from '@/lib/constants/time';
-import { dateKey, hourLabel, hourOf, nextDayKey } from '@/lib/time';
+import { dateKey, hourLabel, osloHour, nextDayKey } from '@/lib/time';
 import type { WeatherHour } from '@/lib/types';
 
 export type Precip = 'none' | 'rain' | 'sleet' | 'snow';
@@ -15,7 +15,7 @@ export function feelsLike(temperature: number, wind: number): number {
   return 13.12 + 0.6215 * temperature - 11.37 * v + 0.3965 * temperature * v;
 }
 
-export function precipOf(hour: Pick<WeatherHour, 'symbol' | 'precipitation'> & { temperatureC?: number }): Precip {
+export function precipKind(hour: Pick<WeatherHour, 'symbol' | 'precipitation'> & { temperatureC?: number }): Precip {
   const { symbol, precipitation, temperatureC } = hour;
   if (symbol.includes('snow')) return 'snow';
   if (symbol.includes('sleet')) return 'sleet';
@@ -30,7 +30,7 @@ const PRECIP_WORDS: Record<Exclude<Precip, 'none'>, string> = { rain: 'regn', sl
 
 export function conditionWord(symbol: string): string {
   if (symbol.includes('thunder')) return 'torden';
-  const precip = precipOf({ symbol, precipitation: 0 });
+  const precip = precipKind({ symbol, precipitation: 0 });
   if (precip !== 'none') return PRECIP_WORDS[precip];
   if (symbol.startsWith('fog')) return 'tåke';
   if (symbol.startsWith('clearsky')) return 'klart';
@@ -44,13 +44,13 @@ export function precipSpell(hours: WeatherHour[]): string | null {
   if (!current) return null;
   if (current.precipitation >= WET_MM) {
     const dry = later.find((hour) => hour.precipitation < WET_MM);
-    const precip = precipOf(current);
-    return dry && precip !== 'none' ? `${PRECIP_WORDS[precip]} til kl ${hourLabel(hourOf(new Date(dry.time)))}` : null;
+    const precip = precipKind(current);
+    return dry && precip !== 'none' ? `${PRECIP_WORDS[precip]} til kl ${hourLabel(osloHour(new Date(dry.time)))}` : null;
   }
   const wet = later.slice(0, 6).find((hour) => hour.precipitation >= 0.3);
   if (!wet) return null;
-  const precip = precipOf(wet);
-  return precip === 'none' ? null : `${PRECIP_WORDS[precip]} fra kl ${hourLabel(hourOf(new Date(wet.time)))}`;
+  const precip = precipKind(wet);
+  return precip === 'none' ? null : `${PRECIP_WORDS[precip]} fra kl ${hourLabel(osloHour(new Date(wet.time)))}`;
 }
 
 export interface Conditions {
@@ -71,10 +71,10 @@ const hoursFrom = (hours: WeatherHour[], at: Date, windowHours: number) =>
 export const hourAt = (hours: WeatherHour[], at: Date): WeatherHour | undefined => hoursFrom(hours, at, 1)[0];
 
 export function laterForecast(hours: WeatherHour[], now: Date): string | null {
-  const tomorrow = hourOf(now) >= NOON_HOUR;
+  const tomorrow = osloHour(now) >= NOON_HOUR;
   const day = tomorrow ? nextDayKey(dateKey(now)) : dateKey(now);
   const targetHour = tomorrow ? MORNING_HOUR : AFTERNOON_HOUR;
-  const hour = hours.find((h) => dateKey(new Date(h.time)) === day && hourOf(new Date(h.time)) === targetHour);
+  const hour = hours.find((h) => dateKey(new Date(h.time)) === day && osloHour(new Date(h.time)) === targetHour);
   if (!hour) return null;
   return `${tomorrow ? 'i morgen ' : ''}kl ${hourLabel(targetHour)} ${Math.round(hour.temperatureC)}° ${conditionWord(hour.symbol)}`;
 }
@@ -89,7 +89,7 @@ export function conditionsAt(hours: WeatherHour[], at: Date, windowHours = 2): C
     wind: first.wind,
     feels: feelsLike(first.temperatureC, first.wind),
     maxPrecip: wettest.precipitation,
-    precip: precipOf(wettest),
+    precip: precipKind(wettest),
     symbol: first.symbol,
   };
 }

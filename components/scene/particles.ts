@@ -1,6 +1,6 @@
 import { FLOOR_MIN, VIEW, VIEW_MARGIN } from '@/lib/constants/scene';
 import type { Precip } from '@/lib/weather/forecast';
-import { type Fall, fallOf } from '@/lib/weather/fall';
+import { type Fall, fallBand } from '@/lib/weather/fall';
 import { hash } from './backdrop';
 
 interface Particle {
@@ -23,7 +23,7 @@ const BOTTOM = VIEW.y + VIEW.h;
 
 export function makeParticles(precip: Precip, mm: number): Particles | null {
   if (precip === 'none') return null;
-  const fall = fallOf(precip, mm);
+  const fall = fallBand(precip, mm);
   const list = Array.from({ length: fall.count }, (_, i) => {
     const snow = precip === 'snow' || (precip === 'sleet' && i % 2 === 0);
     const floor = FLOOR_MIN + hash(i, 5) * (BOTTOM - FLOOR_MIN);

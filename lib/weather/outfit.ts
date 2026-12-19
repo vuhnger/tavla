@@ -1,7 +1,7 @@
 import { DARK_LIGHT } from '@/lib/constants/weather';
 import type { WeatherHour } from '@/lib/types';
 import { type Conditions, conditionsAt } from './forecast';
-import { skyOf } from './sky';
+import { skyKind } from './sky';
 import { lightAt } from './sun';
 
 export type Top = 'tshirt' | 'light' | 'jacket' | 'rain' | 'winter';
@@ -53,7 +53,7 @@ export function outfitAt(hours: WeatherHour[], now: Date): Outfit | null {
   const conditions = conditionsAt(hours, now);
   if (!conditions) return null;
   const light = lightAt(now);
-  return outfitFor(conditions, { dark: light < DARK_LIGHT, sunny: light === 1 && skyOf(conditions.symbol) === 'clear' });
+  return outfitFor(conditions, { dark: light < DARK_LIGHT, sunny: light === 1 && skyKind(conditions.symbol) === 'clear' });
 }
 
 const TOP_WORDS: Record<Top, string> = {

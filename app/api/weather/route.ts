@@ -4,7 +4,7 @@ import { CLOUD_FALLBACK, FORECAST_HOURS, WEATHER_CACHE } from '@/lib/constants/w
 import { env } from '@/lib/env';
 import { respond } from '@/lib/respond';
 import type { WeatherHour, WeatherResponse } from '@/lib/types';
-import { skyOf } from '@/lib/weather/sky';
+import { skyKind } from '@/lib/weather/sky';
 
 const FALLBACK_TTL = minutesToMilliseconds(10);
 
@@ -34,7 +34,7 @@ function parseHours(data: METResponse): WeatherHour[] {
       temperatureC: entry.data.instant.details.air_temperature!,
       wind: entry.data.instant.details.wind_speed ?? 0,
       precipitation: entry.data.next_1_hours!.details.precipitation_amount ?? 0,
-      cloud: entry.data.instant.details.cloud_area_fraction ?? CLOUD_FALLBACK[skyOf(entry.data.next_1_hours!.summary.symbol_code)],
+      cloud: entry.data.instant.details.cloud_area_fraction ?? CLOUD_FALLBACK[skyKind(entry.data.next_1_hours!.summary.symbol_code)],
       symbol: entry.data.next_1_hours!.summary.symbol_code,
     }));
 }
