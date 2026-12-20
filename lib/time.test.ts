@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { dateKey, dateLabel, floorMinute, hhmm, hourLabel, hourOf, nextDayKey, weekLabel } from './time';
+import { dateKey, dateLabel, floorMinute, hhmm, hourLabel, osloHour, nextDayKey, weekLabel } from './time';
 
 test('formats the clock and the short Norwegian date without dots', () => {
   expect(hhmm(new Date('2026-10-26T07:05:00+01:00'))).toBe('07:05');
@@ -8,7 +8,7 @@ test('formats the clock and the short Norwegian date without dots', () => {
 
 test('reads time and day in Oslo, whatever the device timezone', () => {
   expect(hhmm(new Date('2026-10-25T23:30:00Z'))).toBe('00:30');
-  expect(hourOf(new Date('2026-10-25T23:30:00Z'))).toBe(0);
+  expect(osloHour(new Date('2026-10-25T23:30:00Z'))).toBe(0);
   expect(dateKey(new Date('2026-10-25T23:30:00Z'))).toBe('2026-10-26');
   expect(hhmm(new Date('2026-07-01T21:59:00Z'))).toBe('23:59');
   expect(dateKey(new Date('2026-07-01T22:00:00Z'))).toBe('2026-07-02');
@@ -23,7 +23,7 @@ test('steps to the next calendar day across months and years', () => {
 test('spring forward skips 02:00 to 03:00 Oslo', () => {
   expect(hhmm(new Date('2027-03-28T00:59:00Z'))).toBe('01:59');
   expect(hhmm(new Date('2027-03-28T01:00:00Z'))).toBe('03:00');
-  expect(hourOf(new Date('2027-03-28T01:00:00Z'))).toBe(3);
+  expect(osloHour(new Date('2027-03-28T01:00:00Z'))).toBe(3);
   expect(dateKey(new Date('2027-03-28T21:59:00Z'))).toBe('2027-03-28');
   expect(dateKey(new Date('2027-03-28T22:00:00Z'))).toBe('2027-03-29');
   expect(nextDayKey('2027-03-27')).toBe('2027-03-28');
@@ -41,7 +41,7 @@ test('fall back repeats 02:00 to 03:00 Oslo', () => {
 
 test('midnight and the year boundary read in Oslo', () => {
   expect(hhmm(new Date('2026-12-31T23:00:00Z'))).toBe('00:00');
-  expect(hourOf(new Date('2026-12-31T23:00:00Z'))).toBe(0);
+  expect(osloHour(new Date('2026-12-31T23:00:00Z'))).toBe(0);
   expect(dateKey(new Date('2026-12-31T22:59:00Z'))).toBe('2026-12-31');
   expect(dateKey(new Date('2026-12-31T23:00:00Z'))).toBe('2027-01-01');
   expect(dateLabel(new Date('2026-12-31T23:00:00Z'))).toBe('fre 1. jan');

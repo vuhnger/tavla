@@ -15,14 +15,14 @@ export interface EnturCall {
   situations?: { summary: EnturText[] }[];
 }
 
-const summaryOf = (texts: EnturText[]) =>
+const situationSummary = (texts: EnturText[]) =>
   (texts.find((text) => NORWEGIAN_LANGUAGES.includes(text.language)) ?? texts[0])?.value;
 
 const toDeparture = (call: EnturCall): Departure => ({
   time: call.expectedDepartureTime ?? call.aimedDepartureTime,
   destination: call.destinationDisplay.frontText,
   quay: call.quay?.id ?? '',
-  situations: (call.situations ?? []).map((situation) => summaryOf(situation.summary)).filter((text) => text !== undefined),
+  situations: (call.situations ?? []).map((situation) => situationSummary(situation.summary)).filter((text) => text !== undefined),
 });
 
 export const toDepartures = (calls: EnturCall[]) => calls.filter((call) => !call.cancellation).map(toDeparture);

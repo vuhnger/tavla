@@ -23,10 +23,10 @@ const isHigh = (item: Item) =>
     (category) => typeof category === 'object' && category['@_domain'] === NEWS_EMPHASIS_DOMAIN && String(category['#text']).trim() === NEWS_EMPHASIS_HIGH,
   );
 
-const titleOf = (item: Item) => (typeof item.title === 'string' ? item.title.trim().slice(0, NEWS_MAX_LENGTH).trim() : '');
+const itemTitle = (item: Item) => (typeof item.title === 'string' ? item.title.trim().slice(0, NEWS_MAX_LENGTH).trim() : '');
 
 export function pickHeadlines(xml: string): string[] {
   const items: Item[] = parser.parse(xml)?.rss?.channel?.item ?? [];
   const ranked = [...items.filter(isHigh), ...items.filter((item) => !isHigh(item))];
-  return [...new Set(ranked.map(titleOf).filter(Boolean))].slice(0, NEWS_COUNT);
+  return [...new Set(ranked.map(itemTitle).filter(Boolean))].slice(0, NEWS_COUNT);
 }

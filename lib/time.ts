@@ -15,9 +15,9 @@ export const nextDayKey = (day: string) => {
 
 export const hhmm = (date: Date) => inOslo(date, 'HH:mm');
 
-export const hourOf = (date: Date) => Number(inOslo(date, 'H'));
+export const osloHour = (date: Date) => Number(inOslo(date, 'H'));
 
-export const isoWeekdayOf = (date: Date) => Number(inOslo(date, 'i'));
+export const osloIsoWeekday = (date: Date) => Number(inOslo(date, 'i'));
 
 export const hourLabel = (hour: number) => String(hour).padStart(2, '0');
 

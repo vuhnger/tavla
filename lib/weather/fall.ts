@@ -10,7 +10,7 @@ export interface Fall {
   alpha: number;
 }
 
-export function fallOf(precip: Exclude<Precip, 'none'>, mm: number): Fall {
+export function fallBand(precip: Exclude<Precip, 'none'>, mm: number): Fall {
   const rainMm = Math.max(0, precip === 'snow' ? mm * SNOW_MM_FACTOR : mm);
   const found = RAIN_BANDS.findIndex((band) => rainMm < band.upTo);
   const index = found === -1 ? RAIN_BANDS.length - 1 : found;
