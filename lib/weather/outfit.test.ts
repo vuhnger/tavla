@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import type { Conditions } from './forecast';
-import { outfitAt, outfitFor, outfitWords } from './outfit';
+import { outfitAt, chooseOutfit, outfitWords } from './outfit';
 
 const dry: Conditions = { temperature: 14, wind: 2, feels: 14, maxPrecip: 0, precip: 'none', symbol: 'fair_day' };
 const day = { dark: false, sunny: false };
 
-const words = (c: Partial<Conditions>, light = day) => outfitWords(outfitFor({ ...dry, ...c }, light));
+const words = (c: Partial<Conditions>, light = day) => outfitWords(chooseOutfit({ ...dry, ...c }, light));
 
 test('feels-like picks the jacket', () => {
   expect(words({ feels: 22, temperature: 22 })).toEqual(['t-skjorte']);

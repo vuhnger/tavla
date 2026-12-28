@@ -62,13 +62,13 @@ export interface Conditions {
   symbol: string;
 }
 
-const hoursFrom = (hours: WeatherHour[], at: Date, windowHours: number) =>
+const selectHours = (hours: WeatherHour[], at: Date, windowHours: number) =>
   hours.filter((hour) => {
     const t = new Date(hour.time).getTime();
     return t > at.getTime() - HOUR_MS && t < at.getTime() + windowHours * HOUR_MS;
   });
 
-export const hourAt = (hours: WeatherHour[], at: Date): WeatherHour | undefined => hoursFrom(hours, at, 1)[0];
+export const hourAt = (hours: WeatherHour[], at: Date): WeatherHour | undefined => selectHours(hours, at, 1)[0];
 
 export function laterForecast(hours: WeatherHour[], now: Date): string | null {
   const tomorrow = osloHour(now) >= NOON_HOUR;
@@ -80,7 +80,7 @@ export function laterForecast(hours: WeatherHour[], now: Date): string | null {
 }
 
 export function conditionsAt(hours: WeatherHour[], at: Date, windowHours = 2): Conditions | null {
-  const span = hoursFrom(hours, at, windowHours);
+  const span = selectHours(hours, at, windowHours);
   const first = span[0];
   if (!first) return null;
   const wettest = span.reduce((a, b) => (b.precipitation > a.precipitation ? b : a));
