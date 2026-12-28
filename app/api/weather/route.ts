@@ -39,7 +39,7 @@ function parseHours(data: METResponse): WeatherHour[] {
     }));
 }
 
-const expiresFrom = (headers: Headers) => {
+const parseExpiry = (headers: Headers) => {
   const expires = Date.parse(headers.get('Expires') ?? '');
   return Number.isNaN(expires) ? Date.now() + FALLBACK_TTL : expires;
 };
@@ -54,7 +54,7 @@ export async function GET() {
     const response = await fetch(MET_URL, { headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
 
     if (response.status === 304 && cache) {
-      cache.expires = expiresFrom(response.headers);
+      cache.expires = parseExpiry(response.headers);
       return respond<WeatherResponse>({ hours: cache.hours }, 200, WEATHER_CACHE);
     }
     if (!response.ok) throw new Error(`MET responded ${response.status}`);
@@ -62,7 +62,7 @@ export async function GET() {
     const hours = parseHours(await response.json());
     if (hours.length === 0) throw new Error('MET returned no hourly data');
 
-    cache = { hours, expires: expiresFrom(response.headers), lastModified: response.headers.get('Last-Modified') };
+    cache = { hours, expires: parseExpiry(response.headers), lastModified: response.headers.get('Last-Modified') };
     return respond<WeatherResponse>({ hours }, 200, WEATHER_CACHE);
   } catch (error) {
     console.error('Weather fetch failed:', error instanceof Error ? error.message : error);

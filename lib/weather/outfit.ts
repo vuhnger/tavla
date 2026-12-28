@@ -31,7 +31,7 @@ function baseTop(feels: number): Top {
   return 'winter';
 }
 
-export function outfitFor(c: Conditions, light: Light): Outfit {
+export function chooseOutfit(c: Conditions, light: Light): Outfit {
   const wet = c.maxPrecip >= 0.3 && c.precip !== 'snow';
   const umbrella = wet && c.wind < 5;
   const base = baseTop(c.feels);
@@ -53,7 +53,7 @@ export function outfitAt(hours: WeatherHour[], now: Date): Outfit | null {
   const conditions = conditionsAt(hours, now);
   if (!conditions) return null;
   const light = lightAt(now);
-  return outfitFor(conditions, { dark: light < DARK_LIGHT, sunny: light === 1 && skyKind(conditions.symbol) === 'clear' });
+  return chooseOutfit(conditions, { dark: light < DARK_LIGHT, sunny: light === 1 && skyKind(conditions.symbol) === 'clear' });
 }
 
 const TOP_WORDS: Record<Top, string> = {
